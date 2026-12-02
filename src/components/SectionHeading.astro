@@ -1,0 +1,14 @@
+---
+interface Props {
+	title: string;
+	href: string;
+	linkLabel?: string;
+}
+
+const { title, href, linkLabel = '전체 보기' } = Astro.props;
+---
+
+<div class="flex items-baseline justify-between gap-4">
+	<h2 class="text-[26px] font-extrabold tracking-tight"><span class="highlight">{title}</span></h2>
+	<a href={href} class="text-[15px] font-semibold text-muted transition-colors hover:text-pen">{linkLabel} →</a>
+</div>

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ReviewEntry, ShelfEntry } from '../lib/content';
-import { entryUrl, stars } from '../lib/entries';
+import { entryUrl } from '../lib/entries';
 
 interface Props {
 	item: ShelfEntry;
@@ -10,25 +10,14 @@ interface Props {
 
 const { item, review } = Astro.props;
 const { data } = item;
-const label = data.type === 'course' ? '강의' : '책';
+// 공개 후기가 있을 때만 링크. 없으면 그냥 사진.
+const Polaroid = review ? 'a' : 'div';
 ---
 
-<li class="border p-4">
-	{
-		review ? (
-			<a href={entryUrl(review)}>
-				<Image src={data.image} width={200} alt={data.title} />
-				<p class="text-sm">{label}</p>
-				<p class="font-semibold">{data.title}</p>
-				<p>{stars(data.rating)}</p>
-			</a>
-		) : (
-			<div>
-				<Image src={data.image} width={200} alt={data.title} />
-				<p class="text-sm">{label}</p>
-				<p class="font-semibold">{data.title}</p>
-				<p>{stars(data.rating)}</p>
-			</div>
-		)
-	}
+<!-- 폴라로이드 사진. 기울기는 부모의 .tilt-pins 가 정한다. -->
+<li class="transition hover:rotate-0">
+	<Polaroid href={review && entryUrl(review)} class="flex flex-col gap-2 bg-card p-2.5 pb-3 shadow-paper">
+		<Image src={data.image} width={320} alt={data.title} class="aspect-[3/4] w-full object-cover" />
+		<span class="text-center font-hand text-lg leading-tight">{data.title} ★{data.rating}</span>
+	</Polaroid>
 </li>

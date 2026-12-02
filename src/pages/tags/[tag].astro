@@ -1,5 +1,6 @@
 ---
 import ArticleList from '../../components/ArticleList.astro';
+import PageTitle from '../../components/PageTitle.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getArticles } from '../../lib/content';
 import { collectTags } from '../../lib/entries';
@@ -14,6 +15,6 @@ const { items } = Astro.props;
 ---
 
 <BaseLayout title={`#${tag}`} description={`${tag} 태그가 붙은 글`}>
-	<h1 class="mb-6 text-3xl font-bold">#{tag}</h1>
+	<PageTitle title={`#${tag}`} description={`${tag} 태그가 붙은 글 ${items.length}개`} />
 	<ArticleList items={items} showSection />
 </BaseLayout>

@@ -1,9 +1,11 @@
 ---
-import { AUTHOR } from '../consts';
+import { AUTHOR, SITE_TITLE } from '../consts';
 import { yearOf } from '../lib/dates';
 ---
 
-<footer class="mx-auto max-w-3xl px-4 py-8 text-sm">
-	&copy; {yearOf(new Date())} {AUTHOR.name}
-	<a href={AUTHOR.github} target="_blank" rel="noopener">GitHub</a>
+<footer class="border-t-[1.5px] border-dashed border-line">
+	<div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-5 pt-7 pb-11 text-sm text-muted sm:px-10">
+		<span>&copy; {yearOf(new Date())} {SITE_TITLE} · {AUTHOR.name}</span>
+		<a href={AUTHOR.github} target="_blank" rel="noopener" class="font-semibold transition-colors hover:text-pen">GitHub ↗</a>
+	</div>
 </footer>

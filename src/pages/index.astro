@@ -1,8 +1,9 @@
 ---
 import ArticleList from '../components/ArticleList.astro';
 import ReviewCard from '../components/ReviewCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import ShelfCard from '../components/ShelfCard.astro';
-import { SECTIONS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SECTIONS } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPublished, getShelf, getShelfItem } from '../lib/content';
 import { reviewsByShelf } from '../lib/entries';
@@ -17,44 +18,52 @@ const byShelf = reviewsByShelf(await getPublished('reviews'));
 ---
 
 <BaseLayout>
-	<h1 class="mb-2 text-3xl font-bold">{SITE_TITLE}</h1>
-	<p>{SITE_DESCRIPTION}</p>
-
-	<section class="mt-8">
-		<h2 class="mb-4 text-xl font-bold">최근 Posts</h2>
-		{posts.length ? <ArticleList items={posts} /> : <p>아직 없음</p>}
-		<p class="mt-2"><a href="/posts/">전체 보기</a></p>
+	<section class="flex flex-wrap items-end gap-x-10 gap-y-4 pt-16 pb-20">
+		<h1 class="flex-[1_1_560px] text-[clamp(36px,5.4vw,56px)] leading-[1.35] font-extrabold tracking-[-0.04em]">
+			개발하며 배운 것과<br />강의·책 후기를 적는 <span class="highlight">공부 노트</span>
+		</h1>
+		<!-- 여백에 파란 펜으로 적은 메모. 화살표가 제목을 가리킨다. -->
+		<p class="flex flex-[0_1_240px] -rotate-3 items-start gap-1.5 font-hand text-2xl leading-[1.35] text-pen">
+			<svg class="mt-1 flex-none" width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M42 6C30 4 14 10 6 26"></path>
+				<path d="M4 16l2 11 10-4"></path>
+			</svg>
+			<span>듣고, 정리하고,<br />후기까지 남기는 곳</span>
+		</p>
 	</section>
 
-	<section class="mt-8">
-		<h2 class="mb-4 text-xl font-bold">최근 {SECTIONS.reviews.label}</h2>
+	<section class="pb-[88px]">
+		<div class="pb-3"><SectionHeading title="최근 글" href="/posts/" /></div>
+		{posts.length ? <ArticleList items={posts} /> : <p class="font-hand text-xl text-muted">아직 없음</p>}
+	</section>
+
+	<section class="flex flex-col gap-7 pb-24">
+		<SectionHeading title={`최근 ${SECTIONS.reviews.label}`} href={`/${SECTIONS.reviews.slug}/`} />
 		{
 			reviewCards.length ? (
-				<ul class="grid gap-4">
+				<ul class="tilt-cards grid grid-cols-[repeat(auto-fill,minmax(min(290px,100%),1fr))] gap-x-7 gap-y-9 pt-2.5">
 					{reviewCards.map(({ review, item }) => (
 						<ReviewCard review={review} item={item} />
 					))}
 				</ul>
 			) : (
-				<p>아직 없음</p>
+				<p class="font-hand text-xl text-muted">아직 없음</p>
 			)
 		}
-		<p class="mt-2"><a href={`/${SECTIONS.reviews.slug}/`}>전체 보기</a></p>
 	</section>
 
-	<section class="mt-8">
-		<h2 class="mb-4 text-xl font-bold">{SECTIONS.shelf.label} 최근</h2>
+	<section class="flex flex-col gap-7">
+		<SectionHeading title={SECTIONS.shelf.label} href={`/${SECTIONS.shelf.slug}/`} linkLabel={`${SECTIONS.shelf.label} 전체`} />
 		{
 			shelf.length ? (
-				<ul class="grid gap-4">
+				<ul class="tilt-pins grid grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))] gap-x-6 gap-y-8">
 					{shelf.map((item) => (
 						<ShelfCard item={item} review={byShelf.get(item.id)?.[0]} />
 					))}
 				</ul>
 			) : (
-				<p>아직 없음</p>
+				<p class="font-hand text-xl text-muted">아직 없음</p>
 			)
 		}
-		<p class="mt-2"><a href={`/${SECTIONS.shelf.slug}/`}>전체 보기</a></p>
 	</section>
 </BaseLayout>

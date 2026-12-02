@@ -1,6 +1,260 @@
 @import "tailwindcss";
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/gaegu/400.css";
 @plugin "@tailwindcss/typography";
-@theme { --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif; }
 
-.astro-code, .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+/* 다크 모드는 <html class="dark"> 로 켠다. 클래스는 BaseHead의 인라인 스크립트가 붙인다. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * 디자인 토큰 — "공부 노트"(모눈종이 + 파란 펜 + 형광펜).
+ * 여기 값은 라이트 모드. 다크 모드 값은 아래 @layer base 의 .dark 에서 같은 이름을 덮어쓴다.
+ * static: 유틸리티에서 안 쓰여도 CSS 변수를 항상 내보낸다(아래 직접 쓴 CSS가 참조하므로).
+ */
+@theme static {
+	--font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+	--font-hand: 'Gaegu', 'Pretendard Variable', cursive; /* 손글씨: 날짜·메모·별점 */
+
+	--color-paper: #fbfaf6; /* 종이 바탕 */
+	--color-grid: #e4eaf0; /* 모눈 선 */
+	--color-fg: #1f2328; /* 본문 글자 */
+	--color-muted: #56606c; /* 보조 글자 */
+	--color-line: #d9dee4; /* 구분선 */
+	--color-pen: #2350b8; /* 파란 펜: 손글씨·링크·별점 */
+	--color-marker: #ffe27a; /* 형광펜 */
+	--color-card: #ffffff; /* 인덱스 카드·폴라로이드 */
+	--color-card-rule: #dce6f2; /* 인덱스 카드 가로줄 */
+	--color-card-top: #e59a9a; /* 인덱스 카드 맨 위 빨간 줄 */
+	--color-tape: rgb(214 196 140 / 0.72); /* 마스킹 테이프 */
+	--color-sticky: #fff2b0; /* 포스트잇(목차) */
+	--color-sticky-fg: #1f2328;
+	--color-code: #f3f5f8; /* 코드 바탕 */
+
+	--container-page: 65rem; /* 1040px: 헤더·본문·푸터 공통 폭 (max-w-page) */
+
+	--shadow-paper: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.06); /* 종이가 살짝 뜬 그림자 */
+	--shadow-pen: 2px 2px 0 var(--color-fg); /* 펜으로 그린 버튼 그림자 */
+	--shadow-pen-lg: 3px 3px 0 var(--color-fg);
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+	}
+
+	.dark {
+		color-scheme: dark;
+		--color-paper: #15181c;
+		--color-grid: #1e242b;
+		--color-fg: #e6e8eb;
+		--color-muted: #9ba4af;
+		--color-line: #2c333b;
+		--color-pen: #93b4ff;
+		--color-marker: #6a5414;
+		--color-card: #1e2227;
+		--color-card-rule: #2a323c;
+		--color-card-top: #7a4040;
+		--color-tape: rgb(150 135 95 / 0.55);
+		--color-sticky: #3a3418;
+		--color-sticky-fg: #f3ebcb;
+		--color-code: #1a1e23;
+	}
+
+	body {
+		background-color: var(--color-paper);
+		background-image:
+			linear-gradient(var(--color-grid) 1px, transparent 1px),
+			linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+		background-size: 24px 24px;
+		color: var(--color-fg);
+		font-size: 1.0625rem;
+		line-height: 1.8;
+		/* 한글을 글자 중간이 아니라 띄어쓰기에서 줄바꿈한다. 너무 긴 단어(URL 등)만 쪼갠다. */
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-pen);
+		outline-offset: 2px;
+	}
+}
+
+/* 형광펜: 글자 아래쪽 절반만 칠한다. 줄이 바뀌어도 줄마다 칠해진다(clone). */
+@utility highlight {
+	background-image: linear-gradient(transparent 52%, var(--color-marker) 52% 92%, transparent 92%);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	padding-inline: 2px;
+}
+
+/* 줄 노트 인덱스 카드: 맨 위 빨간 줄 + 가로줄 */
+@utility ruled-card {
+	background-color: var(--color-card);
+	background-image:
+		linear-gradient(var(--color-card-top), var(--color-card-top)),
+		repeating-linear-gradient(transparent 0 31px, var(--color-card-rule) 31px 32px);
+	background-size:
+		100% 2px,
+		100% 100%;
+	/* 빨간 윗줄과 파란 줄의 시작 위치. 카드마다 여백이 달라 변수로 바꿀 수 있게 둔다. */
+	background-position:
+		0 var(--ruled-top, 52px),
+		0 var(--ruled-start, 21px);
+	background-repeat: no-repeat, repeat;
+}
+
+/*
+ * 카드·폴라로이드를 손으로 붙인 듯 번갈아 기울인다.
+ * components 층이라 utilities 층의 hover:rotate-0 이 이긴다(마우스를 올리면 똑바로 선다).
+ */
+@layer components {
+	/* 인덱스 카드: 3장 주기로 기울기와 테이프 위치를 바꾼다 */
+	.tilt-cards > :nth-child(3n + 1) {
+		rotate: -1.4deg;
+	}
+	.tilt-cards > :nth-child(3n + 2) {
+		rotate: 1.1deg;
+	}
+	.tilt-cards > :nth-child(3n) {
+		rotate: -0.6deg;
+	}
+
+	/* 마스킹 테이프: 기본은 카드 위 가운데 */
+	.tape {
+		position: absolute;
+		top: -12px;
+		left: 50%;
+		width: 96px;
+		height: 24px;
+		margin-left: -48px;
+		background: var(--color-tape);
+		rotate: 2deg;
+	}
+	.tilt-cards > :nth-child(3n + 2) .tape {
+		left: 24px;
+		width: 80px;
+		margin-left: 0;
+		rotate: -4deg;
+	}
+	.tilt-cards > :nth-child(3n) .tape {
+		left: auto;
+		right: 24px;
+		width: 80px;
+		margin-left: 0;
+		rotate: 5deg;
+	}
+
+	/* 폴라로이드: 6장 주기 */
+	.tilt-pins > :nth-child(6n + 1) {
+		rotate: -2deg;
+	}
+	.tilt-pins > :nth-child(6n + 2) {
+		rotate: 1.5deg;
+	}
+	.tilt-pins > :nth-child(6n + 3) {
+		rotate: -1deg;
+	}
+	.tilt-pins > :nth-child(6n + 4) {
+		rotate: 2.2deg;
+	}
+	.tilt-pins > :nth-child(6n + 5) {
+		rotate: -1.8deg;
+	}
+	.tilt-pins > :nth-child(6n) {
+		rotate: 1deg;
+	}
+}
+
+/* 본문(마크다운) 서식. typography 플러그인 기본값을 토큰으로 덮어쓴다. */
+.prose {
+	--tw-prose-body: var(--color-fg);
+	--tw-prose-headings: var(--color-fg);
+	--tw-prose-lead: var(--color-muted);
+	--tw-prose-links: var(--color-pen);
+	--tw-prose-bold: var(--color-fg);
+	--tw-prose-counters: var(--color-muted);
+	--tw-prose-bullets: var(--color-pen);
+	--tw-prose-hr: var(--color-line);
+	--tw-prose-quotes: var(--color-fg);
+	--tw-prose-quote-borders: var(--color-pen);
+	--tw-prose-captions: var(--color-muted);
+	--tw-prose-code: var(--color-fg);
+	--tw-prose-th-borders: var(--color-line);
+	--tw-prose-td-borders: var(--color-line);
+	max-width: none;
+	font-size: 1.0625rem;
+	line-height: 1.85;
+}
+
+.prose :is(h2, h3) {
+	scroll-margin-top: 1.5rem;
+}
+
+/* 소제목에 형광펜. 블록 요소라 배경 대신 두꺼운 밑줄로 칠해야 여러 줄에서도 줄마다 칠해진다. */
+.prose h2 {
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	text-decoration-line: underline;
+	text-decoration-color: var(--color-marker);
+	text-decoration-thickness: 0.45em;
+	text-underline-offset: -0.3em;
+	text-decoration-skip-ink: none;
+}
+
+.prose blockquote {
+	font-style: normal;
+	font-weight: 400;
+	background-color: var(--color-card);
+	padding: 1rem 1.375rem;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.prose blockquote p {
+	margin-block: 0;
+}
+
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+	content: none;
+}
+
+.prose ul {
+	list-style-type: '✓  ';
+}
+
+.prose :not(pre) > code {
+	background-color: var(--color-code);
+	border: 1px solid var(--color-line);
+	border-radius: 4px;
+	padding: 0.1em 0.35em;
+	font-weight: 500;
+}
+
+.prose code::before,
+.prose code::after {
+	content: none;
+}
+
+.prose img {
+	background-color: var(--color-card);
+	padding: 0.5rem;
+	box-shadow: var(--shadow-paper);
+}
+
+/* 코드 블록: Shiki 라이트/다크 두 테마 색 중 하나를 고른다. 바탕은 토큰. */
+.astro-code {
+	background-color: var(--color-code);
+	border: 1.5px solid var(--color-line);
+	border-radius: 8px;
+}
+
+.astro-code,
+.astro-code span {
+	color: var(--shiki-light);
+}
+
+.dark .astro-code,
+.dark .astro-code span {
+	color: var(--shiki-dark);
+}

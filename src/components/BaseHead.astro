@@ -29,3 +29,12 @@ const { title, description } = Astro.props;
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+
+<!-- 화면을 그리기 전에 테마를 정한다. 늦게 정하면 다크 모드 사용자에게 밝은 화면이 잠깐 번쩍인다. -->
+<script is:inline>
+	try {
+		const saved = localStorage.getItem('theme');
+		const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+		document.documentElement.classList.toggle('dark', dark);
+	} catch {}
+</script>

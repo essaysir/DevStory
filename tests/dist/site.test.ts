@@ -20,6 +20,8 @@ describe.each(htmlFiles())('%s', (file) => {
     expect(m![1].startsWith('https://tommycommits.dev/')).toBe(true);
     expect(m![1].endsWith('/')).toBe(true);
   });
+  test('깜빡임 방지 스크립트가 head 안에', () => expect(html.split('</head>')[0]).toContain('localStorage'));
+  test('토글 버튼', () => expect(html).toContain('aria-label="다크 모드 전환"'));
   test('모든 img에 비어 있지 않은 alt', () => {
     for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
       expect(img).toMatch(/\salt="[^"]+"/);

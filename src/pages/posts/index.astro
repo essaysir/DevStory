@@ -1,4 +1,5 @@
 ---
+import PageTitle from '../../components/PageTitle.astro';
 import YearGroupedList from '../../components/YearGroupedList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublished } from '../../lib/content';
@@ -7,6 +8,6 @@ const posts = await getPublished('posts');
 ---
 
 <BaseLayout title="Posts" description="긴 글 목록">
-	<h1 class="mb-6 text-3xl font-bold">Posts</h1>
+	<PageTitle title="Posts" description="긴 글 목록" />
 	<YearGroupedList items={posts} />
 </BaseLayout>

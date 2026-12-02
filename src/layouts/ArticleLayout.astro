@@ -5,7 +5,9 @@ import AuthorBlock from '../components/AuthorBlock.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import TagList from '../components/TagList.astro';
 import Toc from '../components/Toc.astro';
+import { SECTIONS } from '../consts';
 import type { ArticleEntry } from '../lib/content';
+import { splitLastWord } from '../lib/text';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -15,29 +17,47 @@ interface Props {
 
 const { entry, headings } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, thumbnail } = entry.data;
+const [titleHead, titleMark] = splitLastWord(title);
+const back =
+	entry.collection === 'reviews'
+		? { href: `/${SECTIONS.reviews.slug}/`, label: `${SECTIONS.reviews.label} 모음` }
+		: { href: '/posts/', label: '글 목록' };
 ---
 
 <BaseLayout title={title} description={description}>
 	<article>
-		<header>
-			<h1 class="text-3xl font-bold">{title}</h1>
-			<p>
+		<header class="flex max-w-[760px] flex-col gap-3.5 pt-14 pb-11">
+			<a href={back.href} class="self-start font-hand text-xl text-pen transition-colors hover:text-fg">← {back.label}</a>
+			<h1 class="text-[clamp(34px,4.8vw,50px)] leading-[1.3] font-extrabold tracking-[-0.04em]">
+				{titleHead}<span class="highlight">{titleMark}</span>
+			</h1>
+			<p class="text-lg text-muted">{description}</p>
+			<div class="flex flex-wrap gap-x-4 gap-y-1 font-hand text-xl leading-snug text-pen">
 				<FormattedDate date={pubDate} />
 				{
 					updatedDate && (
 						<span>
-							수정: <FormattedDate date={updatedDate} />
+							(수정 <FormattedDate date={updatedDate} />)
 						</span>
 					)
 				}
-			</p>
-			<TagList tags={tags} />
+				<TagList tags={tags} />
+			</div>
 		</header>
 		<slot name="summary" />
-		{thumbnail && <Image src={thumbnail} width={960} alt={title} />}
-		<Toc headings={headings} />
-		<div class="prose">
-			<slot />
+		{
+			thumbnail && (
+				<Image src={thumbnail} width={960} alt={title} class="w-full max-w-[760px] bg-card p-2.5 shadow-paper" />
+			)
+		}
+		<!-- 좁은 화면: 목차 → 본문 순서로 쌓임. 넓은 화면: 본문 왼쪽, 목차 오른쪽(스크롤 따라옴). -->
+		<div class="grid items-start gap-x-12 gap-y-10 pt-16 lg:grid-cols-[minmax(0,660px)_240px]">
+			<aside class="lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+				<Toc headings={headings} />
+			</aside>
+			<div class="prose min-w-0 lg:col-start-1 lg:row-start-1">
+				<slot />
+			</div>
 		</div>
 	</article>
 	<AuthorBlock />

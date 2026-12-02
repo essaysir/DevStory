@@ -12,18 +12,26 @@ interface Props {
 const { items, showSection = false } = Astro.props;
 ---
 
-<ul class="space-y-4">
+<!-- 공책 한 줄처럼: 왼쪽은 제목·설명, 오른쪽은 손글씨 날짜·태그. 줄 사이는 점선. -->
+<ul>
 	{
 		items.map((item) => (
-			<li>
-				<a href={entryUrl(item)} class="font-semibold">{item.data.title}</a>
-				<div class="text-sm">
-					{showSection && (
-						<span>{item.collection === 'reviews' ? SECTIONS.reviews.label : 'Posts'} · </span>
-					)}
-					<FormattedDate date={item.data.pubDate} />
-				</div>
-				<p>{item.data.description}</p>
+			<li class="border-b-[1.5px] border-dashed border-line last:border-b-0">
+				<a href={entryUrl(item)} class="group flex flex-wrap gap-x-12 gap-y-1 py-5">
+					<span class="flex flex-[1_1_520px] flex-col gap-1">
+						<span class="text-[21px] leading-normal font-bold tracking-tight">
+							<span class="group-hover:highlight">{item.data.title}</span>
+						</span>
+						<span class="text-base text-muted">{item.data.description}</span>
+					</span>
+					<span class="flex flex-[0_1_200px] flex-col font-hand text-[19px] leading-snug text-pen">
+						<FormattedDate date={item.data.pubDate} />
+						<span class="text-muted">
+							{showSection && `${item.collection === 'reviews' ? SECTIONS.reviews.label : 'Posts'} · `}
+							{item.data.tags.map((tag) => `#${tag}`).join(' ')}
+						</span>
+					</span>
+				</a>
 			</li>
 		))
 	}

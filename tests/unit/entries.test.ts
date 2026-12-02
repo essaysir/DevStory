@@ -3,7 +3,7 @@ import { test, expect } from 'vitest';
 import type { ArticleLike } from '../../src/lib/entries';
 
 const { SECTIONS } = await import('../../src/consts');
-const { entryKey, entryUrl, sortByDateDesc, groupByYear, collectTags, reviewsByShelf, stars } =
+const { entryKey, entryUrl, sortByDateDesc, groupByYear, collectTags, reviewsByShelf, stars, shelfMeta } =
 	await import('../../src/lib/entries');
 
 const post = (id: string, pubDate: string, tags: string[] = []): ArticleLike => ({
@@ -71,4 +71,11 @@ test('stars: 5칸', () => {
 	expect(stars(4)).toBe('★★★★☆');
 	expect(stars(5)).toBe('★★★★★');
 	expect(stars(1)).toBe('★☆☆☆☆');
+});
+
+test('shelfMeta: 종류와 출처를 한 줄로', () => {
+	expect(shelfMeta({ type: 'course', platform: '인프런', instructor: '김강사', hours: 12.5 })).toBe(
+		'강의 · 인프런 · 김강사 · 12.5시간',
+	);
+	expect(shelfMeta({ type: 'book', author: '이저자' })).toBe('책 · 이저자');
 });

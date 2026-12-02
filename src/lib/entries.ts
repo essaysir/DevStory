@@ -71,3 +71,13 @@ export function reviewsByShelf<
 export function stars(rating: number): string {
 	return '★'.repeat(rating) + '☆'.repeat(5 - rating);
 }
+
+export type ShelfMetaSource =
+	| { type: 'course'; platform: string; instructor: string; hours: number }
+	| { type: 'book'; author: string };
+
+export function shelfMeta(data: ShelfMetaSource): string {
+	return data.type === 'course'
+		? `강의 · ${data.platform} · ${data.instructor} · ${data.hours}시간`
+		: `책 · ${data.author}`;
+}

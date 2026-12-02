@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { formatDate } from '../lib/dates';
 import type { ShelfEntry } from '../lib/content';
-import { stars } from '../lib/entries';
+import { shelfMeta, stars } from '../lib/entries';
 
 interface Props {
 	item: ShelfEntry;
@@ -10,22 +10,39 @@ interface Props {
 
 const { item } = Astro.props;
 const { data } = item;
+const kind = data.type === 'course' ? '강의' : '책';
+const done = data.type === 'course' ? '다 들음!' : '다 읽음!';
 ---
 
-<aside class="my-6 flex gap-4 border p-4">
-	<Image src={data.image} width={240} alt={data.title} />
-	<div>
-		<p class="font-semibold">{data.title}</p>
-		<p>
-			{
-				data.type === 'course'
-					? `${data.platform} · ${data.instructor} · ${data.hours}시간`
-					: data.author
-			}
-		</p>
-		<p>완료 {formatDate(data.finishedAt)} · {stars(data.rating)}</p>
-		<p>추천: {data.recommendFor}</p>
-		<p>안 맞음: {data.notFor}</p>
-		<a href={data.link}>보러 가기 →</a>
+<!-- 테이프로 붙인 줄 노트 카드. 줄 간격을 카드 여백에 맞춰 옮긴다. -->
+<section
+	aria-label={`${kind} 요약`}
+	class="ruled-card relative flex -rotate-[0.6deg] flex-wrap gap-x-9 gap-y-6 px-8 pt-10 pb-[30px] shadow-paper [--ruled-start:29px] [--ruled-top:30px]"
+>
+	<span aria-hidden="true" class="absolute -top-3 left-10 h-[26px] w-[110px] -rotate-3 bg-tape"></span>
+	<span aria-hidden="true" class="absolute -top-3 right-10 h-[26px] w-[110px] rotate-[4deg] bg-tape"></span>
+	<div class="min-w-0 flex-[0_1_240px] rotate-[1.5deg] self-start bg-paper p-2 shadow-[0_1px_3px_rgb(0_0_0/.12)]">
+		<Image src={data.image} width={240} alt={data.title} class="aspect-[16/10] w-full object-cover" />
 	</div>
-</aside>
+	<div class="flex min-w-0 flex-[1_1_400px] flex-col gap-2.5">
+		<p class="text-[13px] font-bold text-muted">{shelfMeta(data)}</p>
+		<p class="text-[26px] leading-[1.35] font-extrabold tracking-[-0.03em]">{data.title}</p>
+		<p class="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-hand">
+			<span class="text-[32px] leading-[1.1] text-pen">
+				<span aria-hidden="true">{stars(data.rating)}</span>
+				<span class="sr-only">별점 5점 중 {data.rating}점</span>
+			</span>
+			<span class="text-xl text-muted">{formatDate(data.finishedAt)} {done}</span>
+		</p>
+		<div class="flex flex-col gap-1.5 pt-1.5 text-base leading-[1.7]">
+			<p><span class="highlight font-extrabold">추천</span>&nbsp; {data.recommendFor}</p>
+			<p class="text-muted"><span class="font-extrabold">안 맞음</span>&nbsp; {data.notFor}</p>
+		</div>
+		<a
+			href={data.link}
+			class="mt-2 self-start rounded-[10px] border-[1.5px] border-fg bg-card px-4 py-[9px] text-[15px] font-bold shadow-pen transition hover:-translate-px hover:shadow-pen-lg"
+		>
+			{kind} 보러 가기 →
+		</a>
+	</div>
+</section>

@@ -1,4 +1,5 @@
 ---
+import PageTitle from '../../components/PageTitle.astro';
 import ShelfCard from '../../components/ShelfCard.astro';
 import YearGroupedList from '../../components/YearGroupedList.astro';
 import { SECTIONS } from '../../consts';
@@ -19,17 +20,17 @@ const byShelf = reviewsByShelf(reviews);
 ---
 
 <BaseLayout title={label} description={description}>
-	<h1 class="mb-6 text-3xl font-bold">{label}</h1>
+	<PageTitle title={label} description={description} />
 	{
 		isShelf ? (
 			shelf.length ? (
-				<ul class="grid gap-4">
+				<ul class="tilt-pins grid grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))] gap-x-6 gap-y-8">
 					{shelf.map((item) => (
 						<ShelfCard item={item} review={byShelf.get(item.id)?.[0]} />
 					))}
 				</ul>
 			) : (
-				<p>아직 없음</p>
+				<p class="font-hand text-xl text-muted">아직 없음</p>
 			)
 		) : (
 			<YearGroupedList items={reviews} />

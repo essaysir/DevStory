@@ -1,15 +1,22 @@
 ---
 import { SECTIONS, SITE_TITLE } from '../consts';
+import { splitLastWord } from '../lib/text';
 import HeaderLink from './HeaderLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+// 제목의 마지막 단어("결심")에만 형광펜을 칠한다.
+const [titleHead, titleMark] = splitLastWord(SITE_TITLE);
 ---
 
-<header class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-	<a href="/" class="font-bold">{SITE_TITLE}</a>
-	<nav class="flex flex-wrap gap-4">
+<!-- 좁은 화면: 1줄 = 제목 + 테마 버튼, 2줄 = 메뉴. 넓은 화면: 제목 … 메뉴 버튼 한 줄. -->
+<header class="mx-auto flex max-w-page flex-wrap items-center gap-x-1.5 gap-y-2 px-5 py-[22px] sm:px-10">
+	<a href="/" class="mr-auto text-xl font-extrabold tracking-tight">{titleHead}<span class="highlight">{titleMark}</span></a>
+	<nav class="order-last -mx-3 flex w-full flex-wrap gap-0.5 sm:order-none sm:mx-0 sm:w-auto">
 		<HeaderLink href="/posts/">Posts</HeaderLink>
 		<HeaderLink href={`/${SECTIONS.reviews.slug}/`}>{SECTIONS.reviews.label}</HeaderLink>
 		<HeaderLink href={`/${SECTIONS.shelf.slug}/`}>{SECTIONS.shelf.label}</HeaderLink>
 		<HeaderLink href="/tags/">태그</HeaderLink>
 		<HeaderLink href="/about/">About</HeaderLink>
 	</nav>
+	<ThemeToggle />
 </header>

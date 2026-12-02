@@ -8,6 +8,11 @@ const path = Astro.url.pathname;
 const isActive = href === '/' ? path === '/' : path.startsWith(String(href));
 ---
 
-<a href={href} aria-current={isActive ? 'page' : undefined} class:list={[className, { 'font-bold underline': isActive }]} {...props}>
-	<slot />
+<a
+	href={href}
+	aria-current={isActive ? 'page' : undefined}
+	class:list={['px-3 py-2.5 text-[15px] font-semibold transition-colors hover:text-pen', className]}
+	{...props}
+>
+	<span class:list={{ highlight: isActive }}><slot /></span>
 </a>

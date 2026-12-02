@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import type { ReviewEntry, ShelfEntry } from '../lib/content';
-import { entryUrl, stars } from '../lib/entries';
+import { entryUrl, shelfMeta, stars } from '../lib/entries';
 
 interface Props {
 	review: ReviewEntry;
@@ -11,11 +10,13 @@ interface Props {
 const { review, item } = Astro.props;
 ---
 
-<li class="flex gap-4 border p-4">
-	<Image src={item.data.image} width={120} alt={item.data.title} />
-	<div>
-		<a href={entryUrl(review)} class="font-semibold">{review.data.title}</a>
-		<p class="text-sm">{item.data.title}</p>
-		<p>{stars(item.data.rating)}</p>
-	</div>
+<!-- 테이프로 붙인 줄 노트 인덱스 카드. 기울기·테이프 위치는 부모의 .tilt-cards 가 정한다. -->
+<li class="relative transition hover:-translate-y-1 hover:rotate-0">
+	<a href={entryUrl(review)} class="ruled-card flex h-full flex-col gap-2.5 px-[22px] pt-[30px] pb-[22px] shadow-paper">
+		<span class="tape" aria-hidden="true"></span>
+		<span class="text-[13px] font-bold text-muted">{shelfMeta(item.data)}</span>
+		<span class="text-xl leading-normal font-extrabold tracking-tight">{review.data.title}</span>
+		<span class="font-hand text-[26px] leading-tight text-pen">{stars(item.data.rating)}</span>
+		<span class="text-[15px] leading-relaxed"><span class="highlight">추천</span> {item.data.recommendFor}</span>
+	</a>
 </li>

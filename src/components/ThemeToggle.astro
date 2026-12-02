@@ -1,0 +1,55 @@
+<button
+	type="button"
+	data-theme-toggle
+	aria-label="다크 모드 전환"
+	aria-pressed="false"
+	class="grid size-11 cursor-pointer place-items-center rounded-[10px] border-[1.5px] border-fg bg-card shadow-pen transition hover:-translate-px hover:shadow-pen-lg"
+>
+	<!-- 밝은 화면에서는 달(어둡게 하기), 어두운 화면에서는 해(밝게 하기) -->
+	<svg class="dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+	</svg>
+	<svg class="hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<circle cx="12" cy="12" r="4"></circle>
+		<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+	</svg>
+</button>
+
+<script>
+	// 첫 테마는 BaseHead 의 인라인 스크립트가 이미 정해 뒀다. 여기서는 바꾸는 일만 한다.
+	type Theme = 'light' | 'dark';
+
+	const root = document.documentElement;
+	const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+	const system = matchMedia('(prefers-color-scheme: dark)');
+
+	function apply(theme: Theme) {
+		root.classList.toggle('dark', theme === 'dark');
+		button?.setAttribute('aria-pressed', String(theme === 'dark'));
+		// 댓글(giscus) 같은 곳이 테마를 따라 바꿀 수 있게 알린다.
+		document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+	}
+
+	function saved(): string | null {
+		try {
+			return localStorage.getItem('theme');
+		} catch {
+			return null;
+		}
+	}
+
+	button?.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+
+	button?.addEventListener('click', () => {
+		const theme: Theme = root.classList.contains('dark') ? 'light' : 'dark';
+		try {
+			localStorage.setItem('theme', theme);
+		} catch {}
+		apply(theme);
+	});
+
+	// 직접 고른 적이 없으면 시스템 설정이 바뀔 때 따라간다.
+	system.addEventListener('change', (e) => {
+		if (!saved()) apply(e.matches ? 'dark' : 'light');
+	});
+</script>

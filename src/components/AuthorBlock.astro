@@ -2,6 +2,23 @@
 import { AUTHOR } from '../consts';
 ---
 
-<aside class="mt-12 border-t pt-4">
-	<a href="/about/">{AUTHOR.name}</a>
+<aside class="mt-16 flex max-w-[660px] flex-wrap items-center gap-x-4 gap-y-3 bg-card px-6 py-5 shadow-paper">
+	<span
+		aria-hidden="true"
+		class="grid size-[52px] flex-none place-items-center rounded-full border-[1.5px] border-fg font-hand text-[26px]"
+	>
+		{AUTHOR.name.charAt(0)}
+	</span>
+	<span class="flex flex-col">
+		<span class="font-hand text-lg leading-[1.3] text-muted">적은 사람</span>
+		<a href="/about/" class="text-lg font-extrabold transition-colors hover:text-pen">{AUTHOR.name}</a>
+	</span>
+	<a
+		href={AUTHOR.github}
+		target="_blank"
+		rel="noopener"
+		class="ml-auto py-2 text-sm font-semibold text-muted transition-colors hover:text-pen"
+	>
+		GitHub ↗
+	</a>
 </aside>
